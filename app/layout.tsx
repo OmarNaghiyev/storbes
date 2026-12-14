@@ -1,19 +1,30 @@
 import type { Metadata } from "next";
-import { Playfair_Display, DM_Sans } from "next/font/google";
+import { Ultra, Chivo, Bitter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const playfair = Playfair_Display({
-  subsets: ["latin", "cyrillic"],
-  variable: "--font-playfair",
+// Display: Ultra, the Halftone slab. It has no Cyrillic, so the Cyrillic
+// product names are set in Bitter at 800 (see --font-cyrillic in tokens.css).
+const ultra = Ultra({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-ultra",
   display: "swap",
 });
 
-const dmSans = DM_Sans({
+const chivo = Chivo({
+  weight: ["400", "700"],
   subsets: ["latin"],
-  variable: "--font-dm-sans",
+  variable: "--font-chivo",
+  display: "swap",
+});
+
+const bitter = Bitter({
+  weight: "800",
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-bitter",
   display: "swap",
 });
 
@@ -34,11 +45,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${dmSans.variable} h-full`}
+      className={`${ultra.variable} ${chivo.variable} ${bitter.variable}`}
     >
-      <body className="min-h-full flex flex-col antialiased">
+      <body className="site">
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
         <Navbar />
-        <div className="flex-1">{children}</div>
+        <div className="site__main">{children}</div>
         <Footer />
         <SpeedInsights />
       </body>

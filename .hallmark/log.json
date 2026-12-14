@@ -1,0 +1,31 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "Catalogue (page order kept)",
+  "theme": "halftone",
+  "axes": "light/slab-serif/warm",
+  "hero": "Stage",
+  "nav": "slab",
+  "footer": "mast",
+  "imagery": "photographs 2 (owner)",
+  "photos": [],
+  "entry": "/",
+  "fingerprint": "halftone-gold/stage/slab/mast/rows-split-band",
+  "sections": [
+   "hero stage",
+   "shelf rows",
+   "split photo",
+   "ink band visit",
+   "footer mast"
+  ],
+  "signature": "the shelf as the back of a jar, Cyrillic names large over hairlines",
+  "waived": [
+   "23",
+   "44c"
+  ],
+  "prompt": "Ukrainian grocery in Erie PA, visit the shop",
+  "date": "2026-12-14"
+ }
+]

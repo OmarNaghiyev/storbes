@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 interface FormState {
   name: string;
@@ -16,8 +16,20 @@ function generateMathQuestion() {
   return { question: `${a} + ${b}`, answer: a + b };
 }
 
+// The question is made once, in the browser only. Made during render it came out
+// different on the server and in the browser, and React threw a hydration error.
+let clientMath: ReturnType<typeof generateMathQuestion> | null = null;
+const subscribe = () => () => {};
+const getClientMath = () => (clientMath ??= generateMathQuestion());
+const getServerMath = () => null;
+
+// TODO: set the form endpoint (Formspree, Resend, a Vercel function) to send
+// messages straight to the inbox. Until then the form says plainly that nothing
+// was sent and hands the message to the visitor's own email app.
+const FORM_ENDPOINT: string = "";
+
 export default function ContactForm() {
-  const math = useMemo(() => generateMathQuestion(), []);
+  const math = useSyncExternalStore(subscribe, getClientMath, getServerMath);
 
   const [form, setForm] = useState<FormState>({
     name: "",
@@ -26,60 +38,48 @@ export default function ContactForm() {
     captcha: "",
     honeypot: "",
   });
-  const [submitted, setSubmitted] = useState(false);
   const [captchaError, setCaptchaError] = useState(false);
+  const [status, setStatus] = useState<"idle" | "not-sent" | "sending" | "sent" | "failed">("idle");
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    // Honeypot check — bots fill hidden fields, humans don't
+    // Honeypot check: bots fill hidden fields, humans don't
     if (form.honeypot) return;
 
     // Math CAPTCHA check
-    if (parseInt(form.captcha, 10) !== math.answer) {
+    if (!math || parseInt(form.captcha, 10) !== math.answer) {
       setCaptchaError(true);
+      document.getElementById("captcha")?.focus();
       return;
     }
 
-    // TODO: wire up form submission to email service or API when backend is added
-    setSubmitted(true);
+    if (!FORM_ENDPOINT) {
+      setStatus("not-sent");
+      return;
+    }
+
+    setStatus("sending");
+    fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: new FormData(e.currentTarget),
+    })
+      .then((r) => setStatus(r.ok ? "sent" : "failed"))
+      .catch(() => setStatus("failed"));
   }
 
-  if (submitted) {
-    return (
-      <div className="bg-amber-50 border border-amber-200 rounded-lg p-8 text-center">
-        <div className="w-12 h-12 rounded-full bg-gold/20 flex items-center justify-center mx-auto mb-4">
-          <svg
-            className="w-6 h-6 text-gold"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
-        </div>
-        <p className="font-heading text-xl text-body-text font-semibold mb-2">
-          Thank you for reaching out!
-        </p>
-        <p className="text-gray-500 text-sm">
-          We&apos;ll be in touch soon. You can also give us a call at{" "}
-          <a href="tel:+18143150651" className="text-gold hover:underline">
-            (814) 315-0651
-          </a>
-          .
-        </p>
-      </div>
-    );
-  }
+  const mailto = `mailto:info@storbesmarket.com?subject=${encodeURIComponent(
+    `Message from ${form.name || "the website"}`
+  )}&body=${encodeURIComponent(`${form.message}\n\n${form.name}\n${form.email}`)}`;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      {/* Honeypot — hidden from real users, bots fill it automatically */}
+    <form
+      onSubmit={handleSubmit}
+      className="form"
+      data-endpoint={FORM_ENDPOINT}
+    >
+      {/* Honeypot: hidden from real users, bots fill it automatically */}
       <div style={{ display: "none" }} aria-hidden="true">
         <input
           type="text"
@@ -91,99 +91,102 @@ export default function ContactForm() {
         />
       </div>
 
-      <div>
-        <label
-          htmlFor="name"
-          className="block text-sm font-medium text-gray-700 mb-1.5"
-        >
-          Name <span className="text-red-400">*</span>
+      <div className="field">
+        <label htmlFor="name">
+          Name <span className="req" aria-hidden="true">*</span>
         </label>
         <input
           id="name"
+          name="name"
           type="text"
           required
+          autoComplete="name"
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
-          className="w-full px-4 py-2.5 border border-gray-200 rounded-md text-sm bg-white focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors"
-          placeholder="Your name"
         />
       </div>
 
-      <div>
-        <label
-          htmlFor="email"
-          className="block text-sm font-medium text-gray-700 mb-1.5"
-        >
-          Email <span className="text-red-400">*</span>
+      <div className="field">
+        <label htmlFor="email">
+          Email <span className="req" aria-hidden="true">*</span>
         </label>
         <input
           id="email"
+          name="email"
           type="email"
           required
+          autoComplete="email"
           value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })}
-          className="w-full px-4 py-2.5 border border-gray-200 rounded-md text-sm bg-white focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors"
-          placeholder="your@email.com"
         />
       </div>
 
-      <div>
-        <label
-          htmlFor="message"
-          className="block text-sm font-medium text-gray-700 mb-1.5"
-        >
-          Message <span className="text-red-400">*</span>
+      <div className="field">
+        <label htmlFor="message">
+          Message <span className="req" aria-hidden="true">*</span>
         </label>
         <textarea
           id="message"
+          name="message"
           required
           rows={5}
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
-          className="w-full px-4 py-2.5 border border-gray-200 rounded-md text-sm bg-white focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors resize-none"
-          placeholder="How can we help you?"
         />
       </div>
 
       {/* Math CAPTCHA */}
-      <div>
-        <label
-          htmlFor="captcha"
-          className="block text-sm font-medium text-gray-700 mb-1.5"
-        >
-          Quick check: What is <strong>{math.question}</strong>?{" "}
-          <span className="text-red-400">*</span>
+      <div className="field field--short">
+        <label htmlFor="captcha">
+          Quick check: what is {math ? math.question : "the sum"}?{" "}
+          <span className="req" aria-hidden="true">*</span>
         </label>
         <input
           id="captcha"
+          name="captcha"
           type="number"
+          inputMode="numeric"
           required
           value={form.captcha}
           onChange={(e) => {
             setForm({ ...form, captcha: e.target.value });
             setCaptchaError(false);
           }}
-          className={`w-32 px-4 py-2.5 border rounded-md text-sm bg-white focus:outline-none focus:ring-1 transition-colors ${
-            captchaError
-              ? "border-red-400 focus:border-red-400 focus:ring-red-400"
-              : "border-gray-200 focus:border-gold focus:ring-gold"
-          }`}
-          placeholder="?"
+          aria-invalid={captchaError}
+          aria-describedby="captcha-help"
           autoComplete="off"
         />
-        {captchaError && (
-          <p className="text-red-500 text-xs mt-1.5">
-            Incorrect answer — please try again.
-          </p>
-        )}
+        <p className="field__help" id="captcha-help" aria-live="polite">
+          {captchaError ? "That answer is not right. Try the sum again." : ""}
+        </p>
       </div>
 
       <button
         type="submit"
-        className="w-full bg-dark-bg text-white py-3.5 px-6 text-sm font-medium uppercase tracking-wider rounded-md transition-all duration-200 hover:bg-gold hover:text-dark-bg"
+        className="btn"
+        disabled={status === "sending"}
+        aria-busy={status === "sending"}
       >
-        Send Message
+        Send message
       </button>
+
+      <p className="form__note" aria-live="polite">
+        {status === "sent" && "Thank you. Your message reached us, and we will write back soon."}
+        {status === "failed" && "That did not go through. Try again in a minute, or call us."}
+        {status === "not-sent" && (
+          <>
+            Nothing was sent: this form is not connected to our inbox yet.{" "}
+            <a href={mailto} className="text-link">
+              Send it from your email app
+            </a>{" "}
+            or call us at{" "}
+            <a href="tel:+18143150651" className="text-link">
+              (814) 315-0651
+            </a>
+            .
+          </>
+        )}
+      </p>
     </form>
   );
 }

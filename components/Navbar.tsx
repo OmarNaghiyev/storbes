@@ -6,97 +6,93 @@ import { useState } from "react";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
   { href: "/catalog", label: "Catalog" },
+  { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
+
+const directionsUrl = "https://maps.google.com/?q=1016+State+St+Erie+PA+16501";
 
 export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <nav className="bg-dark-bg shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center h-[150px]">
-          {/* Logo — no text, logo image already contains the store name */}
-          <Link href="/" className="shrink-0">
-            <img
-              src="/images/logo.png"
-              alt="Storbes Market LLC"
-              className="h-[210px] w-auto"
-            />
-          </Link>
+    <nav className="nav" aria-label="Main">
+      <div className="container nav__inner">
+        {/* The logo already carries the store name */}
+        <Link href="/" className="nav__logo" aria-label="Storbes Market, home">
+          <img
+            src="/images/logo-trim.png"
+            alt=""
+            width={234}
+            height={240}
+          />
+        </Link>
 
-          {/* Desktop nav links — shifted toward center with mr-auto offset */}
-          <div className="hidden md:flex items-center gap-[120px] ml-auto mr-[100px]">
-            {navLinks.map(({ href, label }) => (
+        <ul className="nav__links">
+          {navLinks.map(({ href, label }) => (
+            <li key={href}>
               <Link
-                key={href}
                 href={href}
-                className={`text-[25px] font-medium tracking-wide transition-colors duration-200 ${
-                  pathname === href
-                    ? "text-gold"
-                    : "text-gray-300 hover:text-gold"
-                }`}
+                className="nav__link"
+                aria-current={pathname === href ? "page" : undefined}
               >
                 {label}
               </Link>
-            ))}
-          </div>
+            </li>
+          ))}
+        </ul>
 
-          {/* Mobile hamburger */}
-          <button
-            className="md:hidden text-gray-300 hover:text-gold transition-colors p-1 ml-auto"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle navigation menu"
-            aria-expanded={menuOpen}
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              {menuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              )}
-            </svg>
-          </button>
-        </div>
+        <a
+          className="nav__visit"
+          href={directionsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <strong>1016 State St, Erie</strong>
+          <span>Open seven days a week</span>
+        </a>
+
+        <button
+          type="button"
+          className="nav__toggle"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle navigation menu"
+          aria-expanded={menuOpen}
+          aria-controls="nav-menu"
+        >
+          {menuOpen ? "Close" : "Menu"}
+        </button>
       </div>
 
-      {/* Mobile dropdown */}
+      {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-gray-700 bg-dark-bg">
-          <div className="px-4 py-3 space-y-1">
+        <div className="nav__menu" id="nav-menu">
+          <ul className="container">
             {navLinks.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setMenuOpen(false)}
-                className={`block py-2.5 text-sm font-medium transition-colors ${
-                  pathname === href
-                    ? "text-gold"
-                    : "text-gray-300 hover:text-gold"
-                }`}
-              >
-                {label}
-              </Link>
+              <li key={href}>
+                <Link
+                  href={href}
+                  onClick={() => setMenuOpen(false)}
+                  className="nav__link"
+                  aria-current={pathname === href ? "page" : undefined}
+                >
+                  {label}
+                </Link>
+              </li>
             ))}
-          </div>
+            <li>
+              <a
+                className="nav__link whitespace-nowrap"
+                href={directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Directions to 1016 State St
+              </a>
+            </li>
+          </ul>
         </div>
       )}
     </nav>
