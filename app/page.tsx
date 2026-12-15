@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import HeroSection from "@/components/HeroSection";
 import CategoryCard from "@/components/CategoryCard";
-import { products } from "@/data/products";
+import { products, categorySlug } from "@/data/products";
 
 export const metadata: Metadata = {
   title: "Home | Storbes Market",
@@ -13,23 +13,27 @@ export const metadata: Metadata = {
 const featuredCategories = [
   {
     name: "Drinks",
-    description: "Kvas, Tarhun, and other traditional beverages",
-    href: "/catalog",
+    description: "Kvass, tarragon lemonade and mineral water",
   },
   {
     name: "Sweets",
-    description: "Halva, Syrki, and classic Eastern European treats",
-    href: "/catalog",
+    description: "Halva, zefir, pastila and chocolate",
   },
   {
     name: "Deli Meats",
-    description: "Salo, Doctor's Sausage, and cured specialties",
-    href: "/catalog",
+    description: "Salo, kielbasa and smoked meats",
   },
   {
     name: "Dairy & Cheese",
-    description: "Tvorog, Ryazhenka, and condensed milk",
-    href: "/catalog",
+    description: "Kefir, tvorog, ryazhenka and condensed milk",
+  },
+  {
+    name: "Seafood",
+    description: "Dried fish, sprats, herring and caviar",
+  },
+  {
+    name: "Pantry",
+    description: "Grains, pickles, noodles, seasonings and oils",
   },
 ];
 
@@ -59,10 +63,42 @@ export default function HomePage() {
               <CategoryCard
                 key={cat.name}
                 {...cat}
+                href={`/catalog#${categorySlug(cat.name)}`}
                 local={localNames(cat.name)}
               />
             ))}
           </ul>
+          <p className="more">
+            <Link href="/catalog" className="link-under">
+              See everything in the catalog
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      {/* The counter: hot dogs and coffee made on the spot */}
+      <section className="section section--s" aria-labelledby="counter-title">
+        <div className="container split split--flip">
+          <div className="split__text">
+            <h2 id="counter-title">Hot dogs and coffee, made while you wait</h2>
+            <p>
+              Along with the shelves, we have a counter. We make French hot dogs
+              to order, and coffee hot or iced, with syrups if you like it
+              flavored.
+            </p>
+            <Link href="/catalog#hot-dogs-and-coffee" className="link-under">
+              See the counter
+            </Link>
+          </div>
+          <figure className="photo">
+            <img
+              src="/images/catalog/french-hot-dog-and-coffee-sign.webp"
+              alt="The French Hot Dog and Coffee sign at Storbes Market"
+              width={1050}
+              height={1400}
+              loading="lazy"
+            />
+          </figure>
         </div>
       </section>
 
@@ -71,7 +107,7 @@ export default function HomePage() {
         <div className="container split">
           <figure className="photo">
             <img
-              src="/images/store-interior.jpg"
+              src="/images/store-interior.webp"
               alt="Inside Storbes Market: drinks fridges along the left wall, snack racks and a shopping cart in the aisle"
               width={750}
               height={1000}

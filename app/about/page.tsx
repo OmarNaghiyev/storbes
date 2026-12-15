@@ -33,7 +33,7 @@ export default function AboutPage() {
         </div>
         <figure className="photo">
           <img
-            src="/images/store-interior.jpg"
+            src="/images/store-interior.webp"
             alt="Inside Storbes Market, the Ukrainian grocery store in Erie, PA"
             width={750}
             height={1000}
@@ -73,6 +73,32 @@ export default function AboutPage() {
               to help you find something new.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* The shop itself */}
+      <section className="container" aria-label="Inside the shop">
+        <div className="pair">
+          <figure>
+            <img
+              src="/images/store/main-aisle.webp"
+              alt="The main aisle of Storbes Market, from the register toward the back, with drinks fridges and shelves on both sides"
+              width={1500}
+              height={2000}
+              loading="lazy"
+            />
+            <figcaption>The main aisle</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/images/store/deli-counter.webp"
+              alt="The deli counter: a glass case of sausages, cheeses and smoked meats"
+              width={2000}
+              height={1500}
+              loading="lazy"
+            />
+            <figcaption>The deli counter</figcaption>
+          </figure>
         </div>
       </section>
 

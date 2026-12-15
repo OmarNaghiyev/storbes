@@ -39,3 +39,5 @@ next-env.d.ts
 
 # OS files
 Thumbs.db
+# raw and working photos (not deployed; optimized WebP copies go to public/images)
+/photos/

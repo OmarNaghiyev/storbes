@@ -27,7 +27,7 @@ export default function HeroSection() {
       <div className="hero__field">
         <figure className="hero__photo">
           <img
-            src="/images/hero.jpg"
+            src="/images/hero.webp"
             alt="The Storbes Market storefront: a black facade with the gold sign, and the windows lettered Storbes market and Coffee"
             width={1044}
             height={1064}
