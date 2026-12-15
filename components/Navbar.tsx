@@ -23,7 +23,7 @@ export default function Navbar() {
         {/* The logo already carries the store name */}
         <Link href="/" className="nav__logo" aria-label="Storbes Market, home">
           <img
-            src="/images/logo-trim.png"
+            src="/images/logo-trim.webp"
             alt=""
             width={234}
             height={240}
